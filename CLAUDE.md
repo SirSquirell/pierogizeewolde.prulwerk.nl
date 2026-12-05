@@ -27,7 +27,7 @@ Mathijs met wat er staat en wat hij kan proberen.
 ## prulwerk.nl
 
 Zie de skill `prulwerk-admin` als je die hebt. Kort: proxy uit op elk DNS-record, geen CAA, mail niet
-aanraken, geen deploy-workflow. Huisstijl: prulwerk-familie, project-accent rood, alle hexwaarden in
+aanraken, geen deploy-workflow. Branding is van Codex (zie `docs/KICKOFF.md`): verander iconen of accent niet zelf. Huisstijl: prulwerk-familie, project-accent nu rood (placeholder), alle hexwaarden in
 het `:root`-blok van `styles.css`. Toon: Nederlands, kleine letters, droog, geen emoji.
 
 ## Foto's verwerken

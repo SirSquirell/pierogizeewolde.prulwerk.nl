@@ -9,5 +9,6 @@ wat het bij de AH kost. Op `pierogizeewolde.prulwerk.nl`, achter een wachtwoord,
 | Hoe | `docs/architectuur.md` |
 | Besluiten | `docs/besluiten/` |
 | Waar het staat | `docs/status.md` |
+| Team, rollen, mijlpalen | `docs/KICKOFF.md` |
 | Wat Mathijs moet doen | `docs/mathijs-todo.md` |
 | Regels voor Claude, Codex en Grogg | `CLAUDE.md` |
