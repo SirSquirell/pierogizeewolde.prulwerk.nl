@@ -70,12 +70,14 @@ function vandaag(data) {
 
   const opdr = fotoOpdrachten(data, VANDAAG);
   const oudePrijzen = P.filter(x => x.prijs && dagenOud(x.prijs.gezien, VANDAAG) > MAX_DAGEN).length;
-  const zonder = P.filter(x => !x.prijs).length;
+  const telling = {};
+  for (const x of P) if (!x.prijs) telling[plek(x)] = (telling[plek(x)] || 0) + 1;
+  const zonderPerAfdeling = Object.entries(telling).sort((a, b) => b[1] - a[1]);
   const foto = kaart('fotograferen bij je volgende bezoek',
     el('ul', { class: 'taken' },
       opdr.map(o => el('li', {}, o.reden === 'nog nooit gefotografeerd' ? o.afdeling : `${o.afdeling} (${o.reden})`)),
       oudePrijzen ? el('li', {}, `${oudePrijzen} prijzen ouder dan ${MAX_DAGEN} dagen`) : null,
-      zonder ? el('li', {}, `${zonder} producten zonder leesbare prijs`) : null));
+      zonderPerAfdeling.map(([a, n]) => el('li', {}, `${a} (${n} prijzen ontbreken)`))));
 
   const vgl = P.filter(x => x.prijs && x.ah && x.inhoud).map(x => ({ x, v: vergelijk(x) }));
   const hier = vgl.filter(r => r.v.verschil < -0.05), ah = vgl.filter(r => r.v.verschil > 0.05);

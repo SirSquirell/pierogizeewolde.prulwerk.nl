@@ -20,6 +20,6 @@ Bijgewerkt: 2026-12-05
 ## Volgende stappen, in volgorde
 
 1. Online zetten zodra de repo er is.
-2. Meer AH-tegenhangers: elk product met prijs krijgt er een als die bestaat.
-3. Foto-upload vanaf de site naar `inbox/` (zie architectuur, fase "volgende").
+2. Foto-upload vanaf de site, voor gebruik in de winkel: knop "foto's" opent de camera, je kiest de afdeling, de foto wordt in de browser versleuteld en via de GitHub-API in `inbox/` gezet. Token: fine-grained, alleen deze repo, contents: write, eenmalig ingevoerd op de telefoon. De run verwerkt de inbox en meldt wat erbij kwam.
+3. Meer AH-tegenhangers: elk product met prijs krijgt er een als die bestaat.
 4. `aankopen` vullen vanuit bonnetjes; kookassistent leest mee.
