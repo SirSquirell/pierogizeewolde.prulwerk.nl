@@ -11,7 +11,7 @@ const schrijf = (k, v) => { try { v === null ? localStorage.removeItem(k) : loca
 
 let doos;
 async function haalDoos() {
-  doos ??= await (await fetch('/data/catalogus.kluis.json', { cache: 'no-cache' })).json();
+  doos ??= await (await fetch('./data/catalogus.kluis.json', { cache: 'no-cache' })).json();
   return doos;
 }
 
