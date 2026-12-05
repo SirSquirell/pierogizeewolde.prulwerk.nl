@@ -23,6 +23,9 @@ Mathijs met wat er staat en wat hij kan proberen.
    welk kaartje onleesbaar was. Bundel het in één bericht per run.
 5. **AH-prijzen** alleen van ah.nl, normale prijs zonder bonus, met datum. Geen tegenhanger gevonden
    is `null`, niet de dichtstbijzijnde gok.
+6. **Vergelijk met wat het moet doen, niet met het merk.** De tegenhanger is het goedkoopste AH-product
+   dat hetzelfde doet, meestal huismerk (komijn is komijn, kaas is goudse). Een geïmporteerd merk
+   verdient geen voorrang omdat het Pools is. Wat de AH niet heeft (pierogi, bigos, mici) is "alleen hier".
 
 ## prulwerk.nl
 

@@ -19,8 +19,10 @@ Albert Heijn. Mathijs logt er dagelijks in.
 5. **Naast de AH.** Prijs per kg of liter tegen een AH-tegenhanger, waar die er is.
 6. **Dagelijks iets nieuws.** "Heb je al gedacht om dit eens te maken?" Een product uit de catalogus
    om te proberen.
-7. **Waar koop je wat.** Koop dit bij de Poolse winkel, dat bij de AH. Past in het bredere
-   boodschappenproject (de bonnetjes-vergelijker).
+7. **Waar koop je wat.** Koop dit bij de Poolse winkel, dat bij de AH. Heeft de AH iets
+   vergelijkbaars als huismerk, dan wint de AH tenzij de Poolse winkel goedkoper is: geen
+   importmerk omwille van het importmerk (kaas: goudse bij de AH). De Poolse winkel is voor wat de AH
+   niet heeft. Past in het bredere boodschappenproject (de bonnetjes-vergelijker).
 8. **Kookassistent weet wat er is.** Wat hij gekocht heeft, waar, en voor hoeveel. De kookassistent
    stelt daarop voor wat hij kan maken.
 9. **Datapunten binnenkrijgen moet makkelijk.** Foto's insturen via Claude nu, later vanuit de site
