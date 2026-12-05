@@ -10,5 +10,6 @@ wat het bij de AH kost. Op `pierogizeewolde.prulwerk.nl`, achter een wachtwoord,
 | Besluiten | `docs/besluiten/` |
 | Waar het staat | `docs/status.md` |
 | Team, rollen, mijlpalen | `docs/KICKOFF.md` |
+| Opdracht branding (Codex) | `docs/branding.md` |
 | Wat Mathijs moet doen | `docs/mathijs-todo.md` |
 | Regels voor Claude, Codex en Grogg | `CLAUDE.md` |

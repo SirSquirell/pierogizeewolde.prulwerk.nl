@@ -7,15 +7,15 @@
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>pierogi zeewolde</title>
-<meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F4F1" media="(prefers-color-scheme: light)">
+
+<meta name="theme-color" content="#F5F8FD">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="./favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
 <link rel="icon" href="./favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;900&family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&family=Roboto+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="./styles.css">
 <script type="module" src="./app.js"></script>
 </head>
@@ -28,7 +28,6 @@
 <main>
   <section id="slot" class="slot" aria-labelledby="slot-kop">
     <h1 id="slot-kop">pierogi zeewolde</h1>
-    <p class="sub">wat de poolse winkel heeft en wat het kost. privé.</p>
     <form id="login" class="login" novalidate>
       <label for="ww">wachtwoord</label>
       <input id="ww" name="ww" type="password" autocomplete="current-password" required>
@@ -39,14 +38,13 @@
   </section>
 
   <section id="app" hidden>
-    <h1 class="kop">wat de poolse winkel heeft</h1>
+    <h1 class="kop">pierogi zeewolde</h1>
     <p class="sub" id="meta"></p>
 
     <section class="vandaag" id="vandaag" aria-label="vandaag"></section>
 
     <section class="vgl" aria-labelledby="vgl-kop">
       <h2 id="vgl-kop">naast de ah</h2>
-      <p class="uitleg">prijs per kg of liter. korter is goedkoper.</p>
       <ol id="vgl" class="vgl-lijst"></ol>
     </section>
 
@@ -60,7 +58,6 @@
   </section>
 </main>
 
-<footer class="voet" id="voet" hidden></footer>
 <noscript><p class="pad">deze pagina heeft javascript nodig.</p></noscript>
 </body>
 </html>

@@ -1,43 +1,24 @@
-/* Prulwerk-familie. Project-accent: rood, voor de poolse vlag. Alle hexwaarden staan in :root. */
+/* Eigen huisstijl Pierogi, tussenversie tot Codex de branding levert (docs/branding.md).
+   Richting van Mathijs: blauw, wit, material, licht. Alle hexwaarden staan hier. */
 :root{
-  --d-bg:#050505; --d-surface:#101010; --d-surface-2:#191919; --d-line:#262626;
-  --d-text:#F2F2F0; --d-text-2:#9A9A96; --d-text-3:#6B6B67;
-  --d-accent:#FF6B6B; --d-accent-line:#FF6B6B; --d-good:#C9F531; --d-bad:#FF6B6B;
-  --d-shadow:0 24px 60px rgb(0 0 0 / .45);
-
-  --l-bg:#F4F4F1; --l-surface:#FFFFFF; --l-surface-2:#EDEDE9; --l-line:#E3E3DD;
-  --l-text:#12120F; --l-text-2:#5A5A55; --l-text-3:#86867F;
-  --l-accent:#FF6B6B; --l-accent-line:#C42B36; --l-good:#4F6B00; --l-bad:#C42B36;
-  --l-shadow:0 20px 50px rgb(18 18 15 / .10);
-
-  --bg:var(--d-bg); --surface:var(--d-surface); --surface-2:var(--d-surface-2);
-  --line:var(--d-line); --text:var(--d-text); --text-2:var(--d-text-2);
-  --text-3:var(--d-text-3); --accent:var(--d-accent); --accent-line:var(--d-accent-line);
-  --good:var(--d-good); --bad:var(--d-bad); --shadow:var(--d-shadow);
-
-  color-scheme:dark;
-  --on-accent:#12120F;
-  --r-card:18px;
-  --display:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+  --bg:#F5F8FD; --surface:#FFFFFF; --surface-2:#EAF1FB; --line:#D9E3F1;
+  --text:#0E1A2E; --text-2:#46566E; --text-3:#66768E;
+  --accent:#1D5FD1; --accent-line:#1D5FD1; --accent-soft:#DCE8FC; --on-accent:#FFFFFF;
+  --good:#17703A; --bad:#BC2B34; --ah:#9AA7BA;
+  --shadow:0 1px 2px rgb(14 26 46 / .06), 0 6px 20px rgb(14 26 46 / .07);
+  --r-card:24px;
+  --display:"Roboto Flex","Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --body:"Roboto Flex","Roboto",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
   --spring:cubic-bezier(.2,.9,.25,1.12);
-}
-@media (prefers-color-scheme: light){
-  :root{
-    color-scheme:light;
-    --bg:var(--l-bg); --surface:var(--l-surface); --surface-2:var(--l-surface-2);
-    --line:var(--l-line); --text:var(--l-text); --text-2:var(--l-text-2);
-    --text-3:var(--l-text-3); --accent:var(--l-accent); --accent-line:var(--l-accent-line);
-    --good:var(--l-good); --bad:var(--l-bad); --shadow:var(--l-shadow);
-  }
 }
 
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--body);padding:0 max(16px,env(safe-area-inset-left)) 48px}
-main,.top,.voet{max-width:880px;margin:0 auto}
-h1,h2{font-family:var(--display);font-weight:900;letter-spacing:-.035em;line-height:.94;margin:0}
+main,.top{max-width:880px;margin:0 auto}
+h1,h2{font-family:var(--display);font-weight:800;letter-spacing:-.025em;line-height:1;margin:0}
 h1{font-size:clamp(40px,9vw,72px)}
 h2{font-size:clamp(24px,5vw,32px)}
 .sub{color:var(--text-2);margin:14px 0 0}
@@ -46,12 +27,11 @@ h2{font-size:clamp(24px,5vw,32px)}
 
 .top{display:flex;justify-content:space-between;align-items:center;padding:18px 0 8px}
 .mark{font-family:var(--display);font-weight:900;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--text)}
-.mark span{color:var(--d-good)}
-@media (prefers-color-scheme: light){.mark span{color:var(--l-good)}}
+.mark span{color:var(--accent)}
 .link{background:none;border:0;color:var(--text-2);font:500 13px var(--mono);cursor:pointer;min-height:44px;padding:0 4px}
 .link:hover{color:var(--text)}
 
-.btn-primary{background:var(--accent);color:var(--on-accent);font:700 16px var(--display);border:0;border-radius:999px;padding:13px 24px;min-height:48px;cursor:pointer;transition:transform .35s var(--spring)}
+.btn-primary{background:var(--accent);color:var(--on-accent);font:600 16px var(--display);border:0;border-radius:999px;box-shadow:var(--shadow);padding:13px 24px;min-height:48px;cursor:pointer;transition:transform .35s var(--spring)}
 .btn-primary:active{transform:scale(.96)}
 
 /* slot */
@@ -71,23 +51,22 @@ h2{font-size:clamp(24px,5vw,32px)}
 #meta{font:400 13px/1.6 var(--mono)}
 
 .vandaag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:28px}
-.kaart{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:18px;animation:op .6s var(--spring) both}
+.kaart{background:var(--surface);border:0;box-shadow:var(--shadow);border-radius:var(--r-card);padding:18px;animation:op .6s var(--spring) both}
 .kaart:nth-child(2){animation-delay:.06s}.kaart:nth-child(3){animation-delay:.12s}
 .kaart h2{font-size:15px;font-family:var(--mono);font-weight:500;letter-spacing:0;color:var(--text-2);margin-bottom:12px}
 .kaart p{margin:0 0 8px}
-.kaart .groot{font:900 26px/1 var(--display);letter-spacing:-.03em;color:var(--accent-line)}
+.kaart .groot{font:800 26px/1.05 var(--display);letter-spacing:-.02em;color:var(--accent)}
 .kaart .klein{font:400 12px var(--mono);color:var(--text-2);margin-top:10px}
 .taken{margin:0;padding-left:18px;font-size:14px}
 .taken li{margin:4px 0}
-.vgl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:20px;margin:28px 0}
-.uitleg{color:var(--text-2);font-size:14px;margin:6px 0 16px}
+.vgl{background:var(--surface);border:0;box-shadow:var(--shadow);border-radius:var(--r-card);padding:20px;margin:28px 0}
 .vgl-lijst{list-style:none;margin:0;padding:0;display:grid;gap:18px}
 .vgl-lijst h3{font:600 15px var(--body);margin:0 0 6px}
 .balk{display:grid;grid-template-columns:4.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font:400 12px var(--mono);color:var(--text-2)}
 .balk .spoor{height:12px;background:var(--surface-2);border-radius:999px;overflow:hidden}
 .balk .vul{height:100%;border-radius:999px;transform-origin:left;transform:scaleX(var(--s,1))}
 .balk.pl .vul{background:var(--accent)}
-.balk.ah .vul{background:var(--text-3)}
+.balk.ah .vul{background:var(--ah)}
 .balk .bedrag{text-align:right;color:var(--text)}
 .oordeel{font:500 12px var(--mono);margin-top:6px}
 .oordeel.goed{color:var(--good)}.oordeel.slecht{color:var(--bad)}
@@ -99,7 +78,7 @@ h2{font-size:clamp(24px,5vw,32px)}
 .filters{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none}
 .filters button{flex:none;background:var(--surface);border:1px solid var(--line);color:var(--text-2);border-radius:999px;padding:8px 14px;font:500 13px var(--mono);min-height:40px;cursor:pointer;transition:background .25s,color .25s,transform .35s var(--spring)}
 .filters button:active{transform:scale(.95)}
-.filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.filters button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent-soft);color:var(--accent)}
 
 .groep{margin-top:26px}
 .groep h2{font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
@@ -118,6 +97,6 @@ h2{font-size:clamp(24px,5vw,32px)}
 @keyframes op{from{opacity:0;transform:translateY(10px)}}
 .leeg{color:var(--text-2);padding:30px 0}
 
-.voet{color:var(--text-3);font:400 12px/1.7 var(--mono);padding-top:40px}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.vgl h2{margin-bottom:18px}

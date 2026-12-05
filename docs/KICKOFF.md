@@ -10,14 +10,11 @@ Datum: 5 december 2026. Eigenaar: Mathijs.
 | Claude Fable 5.2 | Orchestrator | Plannen, opdelen, bewaken dat de data klopt | Tokenzwaar bouwwerk |
 | Claude Sonnet 5.5 | Bouwer | Site, tools, foto's verwerken in de geplande runs | Branding |
 | Claude Haiku 5.5 | Verwerker | Kaartjes van foto's uitlezen als het volume groot wordt | Oordelen |
-| **Codex** | **Branding**, reviewer | Merkteken (eigen glyph op de prulwerk-kaart), iconenset, accentkleur, wordmark-gebruik, beelden. Reviewt elke PR op data en centen | Datamodel, scope |
+| **Codex** | **Branding**, reviewer | Nieuwe eigen huisstijl volgens `docs/branding.md`: kleuren, type, merkteken, iconen. Reviewt elke PR op data en centen | Datamodel, scope |
 | Grogg | Opvolger van de geplande runs | Inbox verwerken, prijzen verversen, Mathijs lastigvallen voor foto's | Zolang hij nog niet draait: niets |
 
-Branding ligt bij Codex op verzoek van Mathijs. De huidige iconen (een halve maan met rode ribbels) en
-het rode accent zijn een placeholder van Claude. Codex levert, binnen de regels van de skill
-`prulwerk-huisstijl`: `favicon.svg`, `favicon-light.svg`, `favicon-32.png`, `apple-touch-icon.png`,
-de accenttokens in `styles.css` met nagerekend contrast, en een kaart voor de indexpagina van
-prulwerk.nl.
+Branding ligt bij Codex op verzoek van Mathijs: een eigen, lichte huisstijl in blauw en wit. De opdracht staat in
+`docs/branding.md`. Wat er nu staat is een tussenversie van Claude.
 
 ## Mijlpalen
 

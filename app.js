@@ -53,9 +53,6 @@ function toon(data) {
   vandaag(data);
   vergelijking(P);
   lijst(P, data);
-  const voet = $('#voet');
-  voet.hidden = false;
-  voet.textContent = `prijzen van schapkaartjes in de winkel${data.winkel.naam ? ' (' + data.winkel.naam + ')' : ''}, ${data.winkel.plaats}. ah-prijzen van ah.nl, normale prijs zonder bonus. open vraag: naam van de winkel.`;
 }
 
 function vandaag(data) {
@@ -72,9 +69,9 @@ function vandaag(data) {
   const opdr = fotoOpdrachten(data, VANDAAG);
   const oudePrijzen = P.filter(x => x.prijs && dagenOud(x.prijs.gezien, VANDAAG) > MAX_DAGEN).length;
   const zonder = P.filter(x => !x.prijs).length;
-  const foto = kaart('neem mee bij je volgende bezoek',
+  const foto = kaart('fotograferen bij je volgende bezoek',
     el('ul', { class: 'taken' },
-      opdr.map(o => el('li', {}, el('b', {}, o.afdeling), ` · ${o.reden}`)),
+      opdr.map(o => el('li', {}, o.reden === 'nog nooit gefotografeerd' ? o.afdeling : `${o.afdeling} (${o.reden})`)),
       oudePrijzen ? el('li', {}, `${oudePrijzen} prijzen ouder dan ${MAX_DAGEN} dagen`) : null,
       zonder ? el('li', {}, `${zonder} producten zonder leesbare prijs`) : null));
 
