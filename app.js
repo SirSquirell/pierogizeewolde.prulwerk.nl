@@ -1,0 +1,174 @@
+import { open } from './kluis.js';
+import { perEenheid, euro, vergelijk, fotoOpdrachten, vanDeDag, dagenOud, MAX_DAGEN } from './reken.js';
+
+const VANDAAG = new Date().toISOString().slice(0, 10);
+
+const $ = s => document.querySelector(s);
+const OPSLAG = 'pierogi-ww';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lees = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const schrijf = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+
+let doos;
+async function haalDoos() {
+  doos ??= await (await fetch('/data/catalogus.kluis.json', { cache: 'no-cache' })).json();
+  return doos;
+}
+
+async function ontgrendel(ww, onthoud) {
+  const data = await open(await haalDoos(), ww);
+  schrijf(OPSLAG, onthoud ? ww : null);
+  toon(data);
+}
+
+$('#login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const knop = e.submitter; knop.disabled = true;
+  $('#fout').textContent = '';
+  try { await ontgrendel($('#ww').value, $('#onthoud').checked); }
+  catch {
+    $('#fout').textContent = 'dat wachtwoord klopt niet.';
+    const f = $('#login'); f.classList.remove('schud'); void f.offsetWidth; f.classList.add('schud');
+  } finally { knop.disabled = false; }
+});
+
+$('#uit').addEventListener('click', () => { schrijf(OPSLAG, null); location.reload(); });
+
+const bewaard = lees(OPSLAG);
+if (bewaard) ontgrendel(bewaard, true).catch(() => schrijf(OPSLAG, null));
+
+function el(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) k === 'class' ? n.className = v : n.setAttribute(k, v);
+  for (const k of kids.flat()) if (k != null) n.append(k);
+  return n;
+}
+const inhoudTekst = i => i ? `${i.waarde >= 1000 && i.eenheid !== 'stuk' ? (i.waarde / 1000).toLocaleString('nl-NL') + (i.eenheid === 'g' ? ' kg' : ' l') : i.waarde + ' ' + i.eenheid}` : null;
+const datum = d => new Date(d + 'T12:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function toon(data) {
+  $('#slot').hidden = true; $('#app').hidden = false; $('#uit').hidden = false;
+  const P = data.producten;
+  $('#meta').textContent = `${P.length} producten · ${P.filter(p => p.prijs).length} met prijs · bijgewerkt ${datum(data.bijgewerkt)}`;
+  vandaag(data);
+  vergelijking(P);
+  lijst(P, data);
+  const voet = $('#voet');
+  voet.hidden = false;
+  voet.textContent = `prijzen van schapkaartjes in de winkel${data.winkel.naam ? ' (' + data.winkel.naam + ')' : ''}, ${data.winkel.plaats}. ah-prijzen van ah.nl, normale prijs zonder bonus. open vraag: naam van de winkel.`;
+}
+
+function vandaag(data) {
+  const P = data.producten;
+  const kaart = (kop, ...inhoud) => el('article', { class: 'kaart' }, el('h2', {}, kop), ...inhoud);
+
+  const kandidaten = P.filter(p => p.tip && !/prijs/.test(p.tip) && ['potten en conserven', 'koeling: pierogi en co', 'vriezer: vlees', 'vriezer: deeg', 'vleeswaren en worst'].includes(p.categorie));
+  const p = vanDeDag(kandidaten, VANDAAG);
+  const probeer = p && kaart('probeer dit eens',
+    el('p', { class: 'groot' }, p.naam),
+    el('p', { class: 'klein' }, [p.merk, p.prijs ? euro(p.prijs.centen) : null].filter(Boolean).join(' · ')),
+    el('p', {}, p.tip));
+
+  const opdr = fotoOpdrachten(data, VANDAAG);
+  const oudePrijzen = P.filter(x => x.prijs && dagenOud(x.prijs.gezien, VANDAAG) > MAX_DAGEN).length;
+  const zonder = P.filter(x => !x.prijs).length;
+  const foto = kaart('neem mee bij je volgende bezoek',
+    el('ul', { class: 'taken' },
+      opdr.map(o => el('li', {}, el('b', {}, o.afdeling), ` · ${o.reden}`)),
+      oudePrijzen ? el('li', {}, `${oudePrijzen} prijzen ouder dan ${MAX_DAGEN} dagen`) : null,
+      zonder ? el('li', {}, `${zonder} producten zonder leesbare prijs`) : null));
+
+  const vgl = P.filter(x => x.prijs && x.ah && x.inhoud).map(x => ({ x, v: vergelijk(x) }));
+  const hier = vgl.filter(r => r.v.verschil < -0.05), ah = vgl.filter(r => r.v.verschil > 0.05);
+  const waar = kaart('waar koop je wat',
+    el('p', { class: 'klein' }, 'poolse winkel'),
+    el('ul', { class: 'taken' }, hier.map(r => el('li', {}, `${r.x.naam} (${r.x.merk})`))),
+    el('p', { class: 'klein' }, 'albert heijn'),
+    el('ul', { class: 'taken' }, ah.map(r => el('li', {}, `${r.x.ah.naam}`))));
+
+  $('#vandaag').replaceChildren(...[probeer, foto, waar].filter(Boolean));
+}
+
+function vergelijking(P) {
+  const rijen = P.filter(p => p.prijs && p.ah && p.inhoud)
+    .map(p => ({ p, v: vergelijk(p) }))
+    .sort((a, b) => a.v.verschil - b.v.verschil);
+  const ol = $('#vgl');
+  ol.replaceChildren(...rijen.map(({ p, v }) => {
+    const max = Math.max(v.hier, v.ah);
+    const balk = (cls, label, waarde) => el('div', { class: `balk ${cls}` },
+      el('span', {}, label),
+      el('div', { class: 'spoor' }, (() => { const d = el('div', { class: 'vul' }); d.style.setProperty('--s', (waarde / max).toFixed(3)); return d; })()),
+      el('span', { class: 'bedrag' }, `${euro(waarde)}/${v.eenheid}`));
+    const goedkoper = v.verschil < 0;
+    return el('li', {},
+      el('h3', {}, `${p.merk} ${p.naam}`),
+      balk('pl', 'pools', v.hier),
+      balk('ah', 'ah', v.ah),
+      el('div', { class: `oordeel ${goedkoper ? 'goed' : 'slecht'}` },
+        `${Math.abs(Math.round(v.verschil * 100))}% ${goedkoper ? 'goedkoper' : 'duurder'} dan ${p.ah.naam}`));
+  }));
+  const blok = $('.vgl');
+  if (reduce) blok.classList.add('in');
+  else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { blok.classList.add('in'); io.disconnect(); } }, { threshold: .3 }).observe(blok);
+}
+
+function rij(p, i, afdelingVan) {
+  const pe = p.prijs && p.inhoud ? perEenheid(p.prijs.centen, p.inhoud) : null;
+  const oud = p.prijs ? dagenOud(p.prijs.gezien, VANDAAG) : null;
+  const info = [p.merk, inhoudTekst(p.inhoud), p.prijs && afdelingVan[p.prijs.foto],
+    oud > MAX_DAGEN ? `prijs ${oud} dagen oud, opnieuw fotograferen` : null].filter(Boolean).join(' · ');
+  let ahregel = null;
+  if (p.ah && p.prijs && p.inhoud) {
+    const v = vergelijk(p);
+    ahregel = el('div', { class: 'ahregel' }, `ah: ${p.ah.naam} ${euro(p.ah.centen)} · `,
+      el('span', { class: v.verschil < 0 ? 'goed' : 'slecht' }, `${Math.abs(Math.round(v.verschil * 100))}% ${v.verschil < 0 ? 'goedkoper' : 'duurder'} hier`));
+  }
+  const n = el('article', { class: 'rij' },
+    el('div', { class: 'naam' }, p.naam),
+    el('div', { class: 'info' }, info),
+    el('div', { class: 'prijs' }, p.prijs
+      ? [el('b', {}, euro(p.prijs.centen)), pe ? el('small', {}, `${euro(pe.centen)}/${pe.eenheid}`) : null]
+      : el('span', { class: 'geen' }, 'geen prijs')),
+    p.tip ? el('div', { class: 'tip' }, p.tip) : null,
+    ahregel);
+  if (!reduce && i < 24) { n.classList.add('in'); n.style.animationDelay = `${i * 22}ms`; }
+  return n;
+}
+
+function lijst(P, data) {
+  const afdelingVan = Object.fromEntries(data.fotos.map(f => [f.bestand, f.afdeling]));
+  const cats = [...new Set(P.map(p => p.categorie))];
+  let actief = null;
+  const filters = $('#filters');
+  const knoppen = ['alles', ...cats].map(c => {
+    const b = el('button', { type: 'button', 'aria-pressed': String(c === 'alles') }, c);
+    b.addEventListener('click', () => {
+      actief = c === 'alles' ? null : c;
+      knoppen.forEach(k => k.setAttribute('aria-pressed', String(k === b)));
+      teken();
+    });
+    return b;
+  });
+  filters.replaceChildren(...knoppen);
+
+  const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
+  const zoek = $('#zoek');
+  zoek.addEventListener('input', teken);
+
+  function teken() {
+    const q = norm(zoek.value).split(/\s+/).filter(Boolean);
+    const zicht = P.filter(p => (!actief || p.categorie === actief) &&
+      q.every(w => norm(`${p.naam} ${p.merk} ${p.categorie} ${p.tip}`).includes(w)));
+    let i = 0;
+    const groepen = cats.filter(c => zicht.some(p => p.categorie === c)).map(c => {
+      const items = zicht.filter(p => p.categorie === c);
+      return el('section', { class: 'groep' },
+        el('h2', {}, c, el('span', { class: 'tel' }, String(items.length))),
+        items.map(p => rij(p, i++, afdelingVan)));
+    });
+    $('#lijst').replaceChildren(...groepen);
+    $('#leeg').hidden = zicht.length > 0;
+  }
+  teken();
+}

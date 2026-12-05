@@ -1,0 +1,37 @@
+# Werkafspraken voor de bouwagent
+
+Je bouwt **Pierogi**: de privécatalogus van de Poolse supermarkt in Zeewolde op
+`pierogizeewolde.prulwerk.nl`. Lees eerst `docs/brief.md`, dan `docs/architectuur.md`,
+`docs/besluiten/` en `docs/status.md`.
+
+Dezelfde afspraken gelden voor Codex (`AGENTS.md` verwijst hierheen) en voor Grogg.
+
+## Als Mathijs "Go" zegt, of een geplande run start
+
+Lees de docs, kijk in `docs/status.md` waar het staat, bouw de volgende stap. Niet vragen of je mag
+beginnen. Aan het eind: `docs/status.md` bijwerken, `npm test`, commit, push, en een kort bericht aan
+Mathijs met wat er staat en wat hij kan proberen.
+
+## Regels
+
+1. **De data moet kloppen.** Een prijs zonder datum of foto bestaat niet. Niet leesbaar is `null`.
+   Nooit gokken, nooit een oude prijs herhalen. Bedragen in hele centen.
+2. **De leesbare catalogus komt nooit in git.** Alleen `data/catalogus.kluis.json`. Het wachtwoord
+   komt uit `PIEROGI_WACHTWOORD`, nooit uit een bestand in de repo. De repo is publiek.
+3. **KISS.** Geen buildstap, geen framework, geen extra accounts. Pages serveert de root.
+4. **Mathijs lastigvallen mag**, als het om datapunten gaat: welke afdeling hij moet fotograferen,
+   welk kaartje onleesbaar was. Bundel het in één bericht per run.
+5. **AH-prijzen** alleen van ah.nl, normale prijs zonder bonus, met datum. Geen tegenhanger gevonden
+   is `null`, niet de dichtstbijzijnde gok.
+
+## prulwerk.nl
+
+Zie de skill `prulwerk-admin` als je die hebt. Kort: proxy uit op elk DNS-record, geen CAA, mail niet
+aanraken, geen deploy-workflow. Huisstijl: prulwerk-familie, project-accent rood, alle hexwaarden in
+het `:root`-blok van `styles.css`. Toon: Nederlands, kleine letters, droog, geen emoji.
+
+## Foto's verwerken
+
+Per foto: afdeling vastleggen in `fotos`, elk leesbaar kaartje als product (naam en gewicht zoals op
+het kaartje, merk van de verpakking), prijs met `gezien` = de dag van de foto. Bestaat het product al:
+alleen de prijs vervangen als de foto nieuwer is.
