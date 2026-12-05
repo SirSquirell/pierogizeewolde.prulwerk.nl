@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <title>pierogi zeewolde</title>
@@ -22,7 +22,7 @@
 <body>
 <header class="top">
   <a class="mark" href="https://prulwerk.nl/">prulwerk<span>.nl</span></a>
-  <button class="link" id="uit" type="button" hidden>uitloggen</button>
+  <div class="acties"><button class="btn-primary klein" id="fotoknop" type="button" hidden>foto's</button><button class="link" id="uit" type="button" hidden>uitloggen</button></div>
 </header>
 
 <main>
@@ -40,6 +40,23 @@
   <section id="app" hidden>
     <h1 class="kop">pierogi zeewolde</h1>
     <p class="sub" id="meta"></p>
+
+    <section id="upload" class="upload" hidden aria-labelledby="up-kop">
+      <h2 id="up-kop">foto's toevoegen</h2>
+      <form id="upform" novalidate>
+        <label for="afdeling">afdeling</label>
+        <select id="afdeling" required></select>
+        <input id="nieuweafdeling" type="text" placeholder="naam nieuwe afdeling" hidden>
+        <label for="bestanden">foto's</label>
+        <input id="bestanden" type="file" accept="image/*" multiple required>
+        <div id="tokenrij" hidden>
+          <label for="token">github-token (eenmalig, blijft op dit apparaat)</label>
+          <input id="token" type="password" autocomplete="off">
+        </div>
+        <button class="btn-primary" type="submit">uploaden</button>
+      </form>
+      <ul id="upstatus" class="upstatus"></ul>
+    </section>
 
     <section class="vandaag" id="vandaag" aria-label="vandaag"></section>
 

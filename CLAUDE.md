@@ -34,3 +34,10 @@ aanraken, geen deploy-workflow. Branding is van Codex (`docs/branding.md`): eige
 Per foto: afdeling vastleggen in `fotos`, elk product op de foto in de catalogus met `foto` (zo weet de site waar het ligt), naam en gewicht zoals op
 het kaartje, merk van de verpakking, `vertaling` in nl en en, prijs met `gezien` = de dag van de foto. Bestaat het product al:
 alleen de prijs vervangen als de foto nieuwer is.
+
+## Inbox verwerken
+
+Foto's die Mathijs via de site uploadt staan versleuteld in `inbox/`. `PIEROGI_WACHTWOORD=... node tools/inbox.mjs`
+zet ze leesbaar in `bron/inbox/` (niet in git) met datum en afdeling. Bekijk elke foto, verwerk hem zoals
+hierboven, voeg hem toe aan `fotos` met die datum en afdeling, en `git rm` het inbox-bestand in dezelfde commit.
+Een nieuwe afdeling komt in `afdelingen` met status `gezien`.

@@ -11,6 +11,7 @@ Bijgewerkt: 2026-12-05
 - Vandaag-blok: product van de dag, foto-opdrachten (nooit gezien of ouder dan 90 dagen), waar koop je wat.
 - Naast de AH: 7 producten met een AH-tegenhanger, prijs per kg of liter.
 - Zoeken en filteren per categorie, ook op de vertaling.
+- Foto-upload: knop "foto's", afdeling kiezen, foto wordt verkleind en versleuteld en via de GitHub-API in `inbox/` gezet. Verwerken met `tools/inbox.mjs`.
 - Vertaling: schakelaar pools / nl / en, en elk product klapt open met nl en en.
 - Tests: `npm test` (rekenwerk, foto-opdrachten, controle, kluis).
 
@@ -21,6 +22,5 @@ Bijgewerkt: 2026-12-05
 
 ## Volgende stappen, in volgorde
 
-1. Foto-upload vanaf de site, voor gebruik in de winkel: knop "foto's" opent de camera, je kiest de afdeling, de foto wordt in de browser versleuteld en via de GitHub-API in `inbox/` gezet. Token: fine-grained, alleen deze repo, contents: write, eenmalig ingevoerd op de telefoon. De run verwerkt de inbox en meldt wat erbij kwam.
-2. Meer AH-tegenhangers: elk product met prijs krijgt er een als die bestaat.
-3. `aankopen` vullen vanuit bonnetjes; kookassistent leest mee.
+1. Meer AH-tegenhangers: elk product met prijs krijgt er een als die bestaat.
+2. `aankopen` vullen vanuit bonnetjes; kookassistent leest mee.

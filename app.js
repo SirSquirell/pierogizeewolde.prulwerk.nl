@@ -1,4 +1,4 @@
-import { open } from './kluis.js';
+import { open, sluitBytes } from './kluis.js';
 import { perEenheid, euro, vergelijk, fotoOpdrachten, vanDeDag, dagenOud, MAX_DAGEN } from './reken.js';
 
 const VANDAAG = new Date().toISOString().slice(0, 10);
@@ -11,6 +11,8 @@ const schrijf = (k, v) => { try { v === null ? localStorage.removeItem(k) : loca
 
 let doos;
 let DATA;
+let WW;
+const REPO = 'SirSquirell/pierogizeewolde.prulwerk.nl';
 let taal = lees('pierogi-taal') || 'uit';
 const vert = p => taal === 'uit' ? null : p.vertaling?.[taal];
 async function haalDoos() {
@@ -20,6 +22,7 @@ async function haalDoos() {
 
 async function ontgrendel(ww, onthoud) {
   const data = await open(await haalDoos(), ww);
+  WW = ww;
   schrijf(OPSLAG, onthoud ? ww : null);
   toon(data);
 }
@@ -50,7 +53,7 @@ const inhoudTekst = i => i ? `${i.waarde >= 1000 && i.eenheid !== 'stuk' ? (i.wa
 const datum = d => new Date(d + 'T12:00').toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function toon(data) {
-  $('#slot').hidden = true; $('#app').hidden = false; $('#uit').hidden = false;
+  $('#slot').hidden = true; $('#app').hidden = false; $('#uit').hidden = false; $('#fotoknop').hidden = false;
   const P = data.producten;
   $('#meta').textContent = `${P.length} producten · ${P.filter(p => p.prijs).length} met prijs · bijgewerkt ${datum(data.bijgewerkt)}`;
   DATA = data;
@@ -58,6 +61,7 @@ function toon(data) {
   vergelijking(P);
   lijst(P, data);
   taalknoppen();
+  uploadVoorbereiden(data);
 }
 
 function vandaag(data) {
@@ -198,4 +202,63 @@ function taalknoppen() {
     return b;
   });
   box.replaceChildren(...knoppen);
+}
+
+// Foto's: verkleinen, versleutelen met het sitewachtwoord, en via de GitHub-API in inbox/ zetten.
+// De volgende run (of Claude op verzoek) leest ze uit met tools/inbox.mjs.
+const tekstB64 = str => { const a = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode(...a.subarray(i, i + 0x8000)); return btoa(s); };
+
+async function verklein(file, max = 2000) {
+  const bmp = await createImageBitmap(file);
+  const f = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * f); c.height = Math.round(bmp.height * f);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+function uploadVoorbereiden(data) {
+  const sel = $('#afdeling');
+  sel.replaceChildren(...data.afdelingen.map(a => el('option', { value: a.naam }, a.naam)), el('option', { value: '' }, 'andere afdeling…'));
+  sel.addEventListener('change', () => { $('#nieuweafdeling').hidden = sel.value !== ''; });
+  $('#tokenrij').hidden = !!lees('pierogi-token');
+  $('#fotoknop').onclick = () => { const u = $('#upload'); u.hidden = !u.hidden; if (!u.hidden) u.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+  $('#upform').onsubmit = uploaden;
+}
+
+async function uploaden(e) {
+  e.preventDefault();
+  const knop = e.submitter; knop.disabled = true;
+  const status = $('#upstatus');
+  const afdeling = $('#afdeling').value || $('#nieuweafdeling').value.trim();
+  const token = lees('pierogi-token') || $('#token').value.trim();
+  const files = [...$('#bestanden').files];
+  if (!afdeling || !token || !files.length) { status.replaceChildren(el('li', { class: 'fout' }, 'kies een afdeling, foto\'s en vul het token in.')); knop.disabled = false; return; }
+  const nu = new Date();
+  const datum = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}-${String(nu.getDate()).padStart(2, '0')}`;
+  status.replaceChildren();
+  let gelukt = 0;
+  for (const [i, f] of files.entries()) {
+    const regel = el('li', {}, `${f.name}: bezig`); status.append(regel);
+    try {
+      const doos = await sluitBytes(await verklein(f), WW);
+      const naam = `${datum.replaceAll('-', '')}_${String(nu.getHours()).padStart(2, '0')}${String(nu.getMinutes()).padStart(2, '0')}${String(nu.getSeconds()).padStart(2, '0')}_${i + 1}`;
+      const inhoud = JSON.stringify({ afdeling, datum, bestand: `${naam}.jpeg`, type: 'image/jpeg', doos });
+      const r = await fetch(`https://api.github.com/repos/${REPO}/contents/inbox/${naam}.json`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
+        body: JSON.stringify({ message: `inbox: ${afdeling}`, content: tekstB64(inhoud) }),
+      });
+      if (r.status === 401 || r.status === 403) { schrijf('pierogi-token', null); $('#tokenrij').hidden = false; throw new Error('token geweigerd'); }
+      if (!r.ok) throw new Error(`github ${r.status}`);
+      schrijf('pierogi-token', token); $('#tokenrij').hidden = true;
+      regel.textContent = `${f.name}: in de inbox`; gelukt++;
+    } catch (err) {
+      regel.className = 'fout'; regel.textContent = `${f.name}: niet gelukt (${err.message})`;
+    }
+  }
+  if (gelukt) status.append(el('li', { class: 'klaar' }, `${gelukt} foto's staan klaar. de volgende run leest ze uit.`));
+  $('#bestanden').value = '';
+  knop.disabled = false;
 }

@@ -115,3 +115,14 @@ h2{font-size:clamp(24px,5vw,32px)}
 .taal{display:flex;flex:none;background:var(--surface);border-radius:999px;padding:3px;box-shadow:var(--shadow);margin-top:10px}
 .taal button{background:none;border:0;color:var(--text-2);font:500 13px var(--mono);min-height:38px;min-width:44px;padding:0 10px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
 .taal button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.acties{display:flex;gap:10px;align-items:center}
+.btn-primary.klein{min-height:40px;padding:8px 18px;font-size:14px}
+.upload{background:var(--surface);border-radius:var(--r-card);box-shadow:var(--shadow);padding:20px;margin-top:24px;animation:op .45s var(--spring) both}
+.upload h2{font-size:22px;margin-bottom:14px}
+#upform{display:grid;gap:8px;max-width:420px}
+#upform label{font:500 13px var(--mono);color:var(--text-2);margin-top:6px}
+#upform select,#upform input[type=text],#upform input[type=password]{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:12px 14px;font:16px var(--body);min-height:48px}
+#upform input[type=file]{font:15px var(--body);min-height:44px}
+#upform .btn-primary{margin-top:10px;justify-self:start}
+.upstatus{list-style:none;padding:0;margin:14px 0 0;font:400 13px var(--mono);color:var(--text-2)}
+.upstatus li{padding:3px 0}.upstatus .fout{color:var(--bad)}.upstatus .klaar{color:var(--good)}

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { perEenheid, euro, vergelijk } from '../reken.js';
 import { controleer } from './controleer.mjs';
-import { sluit, open } from '../kluis.js';
+import { sluit, open, sluitBytes, openBytes } from '../kluis.js';
 
 test('prijs per kg en liter', () => {
   assert.deepEqual(perEenheid(529, { waarde: 450, eenheid: 'g' }), { centen: 1176, eenheid: 'kg' });
@@ -36,4 +36,10 @@ test('kluis: heen en terug, en fout wachtwoord faalt', async () => {
   const d = await sluit({ a: 1 }, 'goed');
   assert.deepEqual(await open(d, 'goed'), { a: 1 });
   await assert.rejects(open(d, 'fout'));
+});
+
+test('kluis: foto-bytes heen en terug, ook groot', async () => {
+  const b = new Uint8Array(300000).map((_, i) => i % 251);
+  const d = await sluitBytes(b, 'ww');
+  assert.deepEqual(await openBytes(d, 'ww'), b);
 });
