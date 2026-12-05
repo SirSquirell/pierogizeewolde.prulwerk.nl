@@ -27,7 +27,7 @@ test('vergelijk: komijn is bij de ah goedkoper per kg', () => {
 });
 
 test('controleer vangt floats en dubbele ids', () => {
-  const p = { id: 'a', naam: 'x', categorie: 'y', prijs: { centen: 1.5, gezien: '2026-12-05' } };
+  const p = { id: 'a', naam: 'x', categorie: 'y', foto: 'f.jpeg', prijs: { centen: 1.5, gezien: '2026-12-05' } };
   const f = controleer({ producten: [p, { ...p, prijs: null }] });
   assert.ok(f.some(x => x.includes('hele centen'))); assert.ok(f.some(x => x.includes('dubbel')));
 });

@@ -30,9 +30,9 @@ bron/catalogus.json  ──tools/kluis.mjs sluit──▶  data/catalogus.kluis.
 winkel     { naam, plaats }
 afdelingen [{ naam, status: gezien | verwacht }]
 fotos      [{ bestand, datum, afdeling }]              waar en wanneer een foto is gemaakt
-producten  [{ id, naam, merk, categorie,
+producten  [{ id, naam, merk, categorie, foto,             foto = waar het ligt (afdeling van die foto)
               inhoud { waarde, eenheid: g | ml | stuk },
-              prijs  { centen, gezien, foto } | null,    plek = afdeling van die foto
+              prijs  { centen, gezien, foto } | null
               tip,
               ah     { naam, inhoud, centen, gezien, bron } | null }]
 aankopen   [{ datum, winkel, product, centen }]        voor de kookassistent, nog leeg

@@ -31,6 +31,6 @@ aanraken, geen deploy-workflow. Branding is van Codex (`docs/branding.md`): eige
 
 ## Foto's verwerken
 
-Per foto: afdeling vastleggen in `fotos`, elk leesbaar kaartje als product (naam en gewicht zoals op
-het kaartje, merk van de verpakking), prijs met `gezien` = de dag van de foto. Bestaat het product al:
+Per foto: afdeling vastleggen in `fotos`, elk product op de foto in de catalogus met `foto` (zo weet de site waar het ligt), naam en gewicht zoals op
+het kaartje, merk van de verpakking, prijs met `gezien` = de dag van de foto. Bestaat het product al:
 alleen de prijs vervangen als de foto nieuwer is.

@@ -100,3 +100,4 @@ h2{font-size:clamp(24px,5vw,32px)}
 
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .vgl h2{margin-bottom:18px}
+.kaart .plek{font:500 13px var(--mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:6px 12px;display:inline-block;margin-top:6px}

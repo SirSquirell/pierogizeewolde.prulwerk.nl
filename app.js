@@ -57,6 +57,7 @@ function toon(data) {
 
 function vandaag(data) {
   const P = data.producten;
+  const plek = p => Object.fromEntries(data.fotos.map(f => [f.bestand, f.afdeling]))[p.foto];
   const kaart = (kop, ...inhoud) => el('article', { class: 'kaart' }, el('h2', {}, kop), ...inhoud);
 
   const kandidaten = P.filter(p => p.tip && !/prijs/.test(p.tip) && ['potten en conserven', 'koeling: pierogi en co', 'vriezer: vlees', 'vriezer: deeg', 'vleeswaren en worst'].includes(p.categorie));
@@ -64,7 +65,8 @@ function vandaag(data) {
   const probeer = p && kaart('probeer dit eens',
     el('p', { class: 'groot' }, p.naam),
     el('p', { class: 'klein' }, [p.merk, p.prijs ? euro(p.prijs.centen) : null].filter(Boolean).join(' · ')),
-    el('p', {}, p.tip));
+    el('p', {}, p.tip),
+    el('p', { class: 'plek' }, `ligt bij: ${plek(p)}`));
 
   const opdr = fotoOpdrachten(data, VANDAAG);
   const oudePrijzen = P.filter(x => x.prijs && dagenOud(x.prijs.gezien, VANDAAG) > MAX_DAGEN).length;
@@ -79,7 +81,7 @@ function vandaag(data) {
   const hier = vgl.filter(r => r.v.verschil < -0.05), ah = vgl.filter(r => r.v.verschil > 0.05);
   const waar = kaart('waar koop je wat',
     el('p', { class: 'klein' }, 'poolse winkel'),
-    el('ul', { class: 'taken' }, hier.map(r => el('li', {}, `${r.x.naam} (${r.x.merk})`))),
+    el('ul', { class: 'taken' }, hier.map(r => el('li', {}, `${r.x.naam} (${r.x.merk}) · ${plek(r.x)}`))),
     el('p', { class: 'klein' }, 'albert heijn'),
     el('ul', { class: 'taken' }, ah.map(r => el('li', {}, `${r.x.ah.naam}`))));
 
@@ -113,7 +115,7 @@ function vergelijking(P) {
 function rij(p, i, afdelingVan) {
   const pe = p.prijs && p.inhoud ? perEenheid(p.prijs.centen, p.inhoud) : null;
   const oud = p.prijs ? dagenOud(p.prijs.gezien, VANDAAG) : null;
-  const info = [p.merk, inhoudTekst(p.inhoud), p.prijs && afdelingVan[p.prijs.foto],
+  const info = [p.merk, inhoudTekst(p.inhoud), afdelingVan[p.foto],
     oud > MAX_DAGEN ? `prijs ${oud} dagen oud, opnieuw fotograferen` : null].filter(Boolean).join(' · ');
   let ahregel = null;
   if (p.ah && p.prijs && p.inhoud) {

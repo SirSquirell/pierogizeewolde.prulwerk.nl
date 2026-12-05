@@ -8,6 +8,7 @@ export function controleer(data) {
     if (!p.id || ids.has(p.id)) fouten.push(`${w} id ontbreekt of is dubbel`);
     ids.add(p.id);
     if (!p.naam || !p.categorie) fouten.push(`${w} naam of categorie ontbreekt`);
+    if (!p.foto) fouten.push(`${w} foto ontbreekt: zonder foto weet je niet waar het ligt`);
     if (p.inhoud && !(p.inhoud.waarde > 0 && ['g', 'ml', 'stuk'].includes(p.inhoud.eenheid))) fouten.push(`${w} inhoud klopt niet`);
     for (const [label, pr] of [['prijs', p.prijs], ['ah', p.ah]]) {
       if (!pr) continue;
