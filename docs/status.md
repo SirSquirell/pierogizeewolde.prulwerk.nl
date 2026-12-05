@@ -10,7 +10,8 @@ Bijgewerkt: 2026-12-05
 - Login met wachtwoord, ontsleutelen in de browser, onthouden per apparaat.
 - Vandaag-blok: product van de dag, foto-opdrachten (nooit gezien of ouder dan 90 dagen), waar koop je wat.
 - Naast de AH: 7 producten met een AH-tegenhanger, prijs per kg of liter.
-- Zoeken en filteren per categorie.
+- Zoeken en filteren per categorie, ook op de vertaling.
+- Vertaling: schakelaar pools / nl / en, en elk product klapt open met nl en en.
 - Tests: `npm test` (rekenwerk, foto-opdrachten, controle, kluis).
 
 ## Werkt nog niet

@@ -10,6 +10,9 @@ const lees = k => { try { return localStorage.getItem(k); } catch { return null;
 const schrijf = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 
 let doos;
+let DATA;
+let taal = lees('pierogi-taal') || 'uit';
+const vert = p => taal === 'uit' ? null : p.vertaling?.[taal];
 async function haalDoos() {
   doos ??= await (await fetch('./data/catalogus.kluis.json', { cache: 'no-cache' })).json();
   return doos;
@@ -50,9 +53,11 @@ function toon(data) {
   $('#slot').hidden = true; $('#app').hidden = false; $('#uit').hidden = false;
   const P = data.producten;
   $('#meta').textContent = `${P.length} producten · ${P.filter(p => p.prijs).length} met prijs · bijgewerkt ${datum(data.bijgewerkt)}`;
+  DATA = data;
   vandaag(data);
   vergelijking(P);
   lijst(P, data);
+  taalknoppen();
 }
 
 function vandaag(data) {
@@ -64,6 +69,7 @@ function vandaag(data) {
   const p = vanDeDag(kandidaten, VANDAAG);
   const probeer = p && kaart('probeer dit eens',
     el('p', { class: 'groot' }, p.naam),
+    vert(p) ? el('p', { class: 'vert' }, vert(p)) : null,
     el('p', { class: 'klein' }, [p.merk, p.prijs ? euro(p.prijs.centen) : null].filter(Boolean).join(' · ')),
     el('p', {}, p.tip),
     el('p', { class: 'plek' }, `ligt bij: ${plek(p)}`));
@@ -83,7 +89,7 @@ function vandaag(data) {
   const hier = vgl.filter(r => r.v.verschil < -0.05), ah = vgl.filter(r => r.v.verschil > 0.05);
   const waar = kaart('waar koop je wat',
     el('p', { class: 'klein' }, 'poolse winkel'),
-    el('ul', { class: 'taken' }, hier.map(r => el('li', {}, `${r.x.naam} (${r.x.merk}) · ${plek(r.x)}`))),
+    el('ul', { class: 'taken' }, hier.map(r => el('li', {}, `${vert(r.x) || r.x.naam} (${r.x.merk}) · ${plek(r.x)}`))),
     el('p', { class: 'klein' }, 'albert heijn'),
     el('ul', { class: 'taken' }, ah.map(r => el('li', {}, `${r.x.ah.naam}`))));
 
@@ -103,7 +109,7 @@ function vergelijking(P) {
       el('span', { class: 'bedrag' }, `${euro(waarde)}/${v.eenheid}`));
     const goedkoper = v.verschil < 0;
     return el('li', {},
-      el('h3', {}, `${p.merk} ${p.naam}`),
+      el('h3', {}, `${p.merk} ${vert(p) || p.naam}`),
       balk('pl', 'pools', v.hier),
       balk('ah', 'ah', v.ah),
       el('div', { class: `oordeel ${goedkoper ? 'goed' : 'slecht'}` },
@@ -125,14 +131,18 @@ function rij(p, i, afdelingVan) {
     ahregel = el('div', { class: 'ahregel' }, `ah: ${p.ah.naam} ${euro(p.ah.centen)} · `,
       el('span', { class: v.verschil < 0 ? 'goed' : 'slecht' }, `${Math.abs(Math.round(v.verschil * 100))}% ${v.verschil < 0 ? 'goedkoper' : 'duurder'} hier`));
   }
-  const n = el('article', { class: 'rij' },
-    el('div', { class: 'naam' }, p.naam),
+  const kop = el('summary', { class: 'rij' },
+    el('div', { class: 'naam' }, p.naam, vert(p) ? el('span', { class: 'vert' }, vert(p)) : null),
     el('div', { class: 'info' }, info),
     el('div', { class: 'prijs' }, p.prijs
       ? [el('b', {}, euro(p.prijs.centen)), pe ? el('small', {}, `${euro(pe.centen)}/${pe.eenheid}`) : null]
       : el('span', { class: 'geen' }, 'geen prijs')),
     p.tip ? el('div', { class: 'tip' }, p.tip) : null,
     ahregel);
+  const n = el('details', { class: 'item' }, kop,
+    el('dl', { class: 'uitklap' },
+      el('dt', {}, 'nl'), el('dd', {}, p.vertaling?.nl || '-'),
+      el('dt', {}, 'en'), el('dd', {}, p.vertaling?.en || '-')));
   if (!reduce && i < 24) { n.classList.add('in'); n.style.animationDelay = `${i * 22}ms`; }
   return n;
 }
@@ -160,7 +170,7 @@ function lijst(P, data) {
   function teken() {
     const q = norm(zoek.value).split(/\s+/).filter(Boolean);
     const zicht = P.filter(p => (!actief || p.categorie === actief) &&
-      q.every(w => norm(`${p.naam} ${p.merk} ${p.categorie} ${p.tip}`).includes(w)));
+      q.every(w => norm(`${p.naam} ${p.merk} ${p.categorie} ${p.tip} ${p.vertaling?.nl} ${p.vertaling?.en}`).includes(w)));
     let i = 0;
     const groepen = cats.filter(c => zicht.some(p => p.categorie === c)).map(c => {
       const items = zicht.filter(p => p.categorie === c);
@@ -172,4 +182,20 @@ function lijst(P, data) {
     $('#leeg').hidden = zicht.length > 0;
   }
   teken();
+}
+
+function taalknoppen() {
+  const box = $('#taal');
+  const opties = [['uit', 'pools'], ['nl', 'nl'], ['en', 'en']];
+  const knoppen = opties.map(([waarde, label]) => {
+    const b = el('button', { type: 'button', 'aria-pressed': String(taal === waarde) }, label);
+    b.addEventListener('click', () => {
+      taal = waarde; schrijf('pierogi-taal', waarde);
+      knoppen.forEach(k => k.setAttribute('aria-pressed', String(k === b)));
+      vandaag(DATA); vergelijking(DATA.producten);
+      $('#zoek').dispatchEvent(new Event('input'));
+    });
+    return b;
+  });
+  box.replaceChildren(...knoppen);
 }

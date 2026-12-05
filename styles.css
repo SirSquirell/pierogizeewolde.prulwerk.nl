@@ -83,7 +83,10 @@ h2{font-size:clamp(24px,5vw,32px)}
 .groep{margin-top:26px}
 .groep h2{font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
 .groep .tel{font:400 12px var(--mono);color:var(--text-3);margin-left:8px;letter-spacing:0}
-.rij{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.item{border-bottom:1px solid var(--line)}
+.item[open]{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);border-color:transparent;margin:6px -10px;padding:0 10px}
+.rij{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;padding:14px 0}
+.rij::-webkit-details-marker{display:none}
 .rij .naam{font-weight:600}
 .rij .info{font:400 12px var(--mono);color:var(--text-2);grid-column:1}
 .rij .tip{font-size:14px;color:var(--text-2);grid-column:1/-1}
@@ -101,3 +104,14 @@ h2{font-size:clamp(24px,5vw,32px)}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .vgl h2{margin-bottom:18px}
 .kaart .plek{font:500 13px var(--mono);color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:6px 12px;display:inline-block;margin-top:6px}
+.vert{display:block;font:400 14px var(--body);color:var(--text-2);margin-top:2px}
+.kaart .vert{margin:-2px 0 6px}
+.uitklap{display:grid;grid-template-columns:2.5em minmax(0,1fr);gap:4px 10px;margin:0;padding:0 0 14px;font-size:15px}
+.uitklap dt{font:500 12px var(--mono);color:var(--text-3);padding-top:2px}
+.uitklap dd{margin:0}
+.item[open] .uitklap{animation:op .35s var(--spring) both}
+.balkrij{display:flex;gap:10px;align-items:flex-end}
+.balkrij .filters{flex:1}
+.taal{display:flex;flex:none;background:var(--surface);border-radius:999px;padding:3px;box-shadow:var(--shadow);margin-top:10px}
+.taal button{background:none;border:0;color:var(--text-2);font:500 13px var(--mono);min-height:38px;min-width:44px;padding:0 10px;border-radius:999px;cursor:pointer;transition:background .25s,color .25s}
+.taal button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}

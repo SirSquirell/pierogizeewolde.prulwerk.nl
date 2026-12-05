@@ -33,7 +33,7 @@ fotos      [{ bestand, datum, afdeling }]              waar en wanneer een foto 
 producten  [{ id, naam, merk, categorie, foto,             foto = waar het ligt (afdeling van die foto)
               inhoud { waarde, eenheid: g | ml | stuk },
               prijs  { centen, gezien, foto } | null
-              tip,
+              tip, vertaling { nl, en },
               ah     { naam, inhoud, centen, gezien, bron } | null }]
 aankopen   [{ datum, winkel, product, centen }]        voor de kookassistent, nog leeg
 ```
