@@ -1,7 +1,7 @@
 import { open, sluitBytes } from './kluis.js';
-import { perEenheid, euro, vergelijk, fotoOpdrachten, vanDeDag, dagenOud, MAX_DAGEN } from './reken.js';
+import { perEenheid, euro, vergelijk, fotoOpdrachten, vanDeDag, dagenOud, prijsGeldig, lokaleDatum, MAX_DAGEN } from './reken.js';
 
-const VANDAAG = new Date().toISOString().slice(0, 10);
+const VANDAAG = lokaleDatum();
 
 const $ = s => document.querySelector(s);
 const OPSLAG = 'pierogi-ww';
@@ -16,9 +16,16 @@ const REPO = 'SirSquirell/pierogizeewolde.prulwerk.nl';
 let taal = lees('pierogi-taal') || 'uit';
 const vert = p => taal === 'uit' ? null : p.vertaling?.[taal];
 async function haalDoos() {
-  doos ??= await (await fetch('./data/catalogus.kluis.json', { cache: 'no-cache' })).json();
+  if (!doos) {
+    const r = await fetch('./data/catalogus.kluis.json', { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`catalogus laden: ${r.status}`);
+    doos = await r.json();
+  }
   return doos;
 }
+// Alleen een mislukte ontsleuteling (AES-GCM: OperationError) betekent een fout wachtwoord.
+const foutWachtwoord = err => err?.name === 'OperationError';
+const melding = err => foutWachtwoord(err) ? 'dat wachtwoord klopt niet.' : 'de catalogus laden lukte niet, probeer het straks nog eens.';
 
 async function ontgrendel(ww, onthoud) {
   const data = await open(await haalDoos(), ww);
@@ -29,19 +36,26 @@ async function ontgrendel(ww, onthoud) {
 
 $('#login').addEventListener('submit', async e => {
   e.preventDefault();
-  const knop = e.submitter; knop.disabled = true;
+  const knop = $('#login button[type=submit]'); knop.disabled = true;
   $('#fout').textContent = '';
+  $('#ww').removeAttribute('aria-invalid');
   try { await ontgrendel($('#ww').value, $('#onthoud').checked); }
-  catch {
-    $('#fout').textContent = 'dat wachtwoord klopt niet.';
-    const f = $('#login'); f.classList.remove('schud'); void f.offsetWidth; f.classList.add('schud');
+  catch (err) {
+    $('#fout').textContent = melding(err);
+    $('#ww').setAttribute('aria-invalid', 'true');
+    $('#ww').focus();
+    if (foutWachtwoord(err)) { const f = $('#login'); f.classList.remove('schud'); void f.offsetWidth; f.classList.add('schud'); }
   } finally { knop.disabled = false; }
 });
 
 $('#uit').addEventListener('click', () => { schrijf(OPSLAG, null); location.reload(); });
 
 const bewaard = lees(OPSLAG);
-if (bewaard) ontgrendel(bewaard, true).catch(() => schrijf(OPSLAG, null));
+// Het onthouden wachtwoord wissen we alleen als het echt niet meer klopt, niet bij een netwerkfout.
+if (bewaard) ontgrendel(bewaard, true).catch(err => {
+  if (foutWachtwoord(err)) schrijf(OPSLAG, null);
+  else $('#fout').textContent = melding(err);
+});
 
 function el(tag, attrs = {}, ...kids) {
   const n = document.createElement(tag);
@@ -54,6 +68,8 @@ const datum = d => new Date(d + 'T12:00').toLocaleDateString('nl-NL', { day: 'nu
 
 function toon(data) {
   $('#slot').hidden = true; $('#app').hidden = false; $('#uit').hidden = false; $('#fotoknop').hidden = false;
+  $('#ww').value = '';
+  const kop = $('#app h1'); kop.tabIndex = -1; kop.focus({ preventScroll: true });
   const P = data.producten;
   $('#meta').textContent = `${P.length} producten · ${P.filter(p => p.prijs).length} met prijs · bijgewerkt ${datum(data.bijgewerkt)}`;
   DATA = data;
@@ -66,22 +82,23 @@ function toon(data) {
 
 function vandaag(data) {
   const P = data.producten;
-  const plek = p => Object.fromEntries(data.fotos.map(f => [f.bestand, f.afdeling]))[p.foto];
+  const afd = Object.fromEntries(data.fotos.map(f => [f.bestand, f.afdeling]));
+  const plek = p => afd[p.foto];
   const kaart = (kop, ...inhoud) => el('article', { class: 'kaart' }, el('h2', {}, kop), ...inhoud);
 
   const kandidaten = P.filter(p => p.tip && !/prijs/.test(p.tip) && ['potten en conserven', 'koeling: pierogi en co', 'vriezer: vlees', 'vriezer: deeg', 'vleeswaren en worst'].includes(p.categorie));
   const p = vanDeDag(kandidaten, VANDAAG);
   const probeer = p && kaart('probeer dit eens',
-    el('p', { class: 'groot' }, p.naam),
-    vert(p) ? el('p', { class: 'vert' }, vert(p)) : null,
+    el('p', { class: 'groot', lang: 'pl' }, p.naam),
+    vert(p) ? el('p', { class: 'vert', lang: taal }, vert(p)) : null,
     el('p', { class: 'klein' }, [p.merk, p.prijs ? euro(p.prijs.centen) : null].filter(Boolean).join(' · ')),
     el('p', {}, p.tip),
-    el('p', { class: 'plek' }, `ligt bij: ${plek(p)}`));
+    plek(p) ? el('p', { class: 'plek' }, `ligt bij: ${plek(p)}`) : null);
 
   const opdr = fotoOpdrachten(data, VANDAAG);
   const oudePrijzen = P.filter(x => x.prijs && dagenOud(x.prijs.gezien, VANDAAG) > MAX_DAGEN).length;
   const telling = {};
-  for (const x of P) if (!x.prijs) telling[plek(x)] = (telling[plek(x)] || 0) + 1;
+  for (const x of P) if (!x.prijs && plek(x)) telling[plek(x)] = (telling[plek(x)] || 0) + 1;
   const zonderPerAfdeling = Object.entries(telling).sort((a, b) => b[1] - a[1]);
   const foto = kaart('fotograferen bij je volgende bezoek',
     el('ul', { class: 'taken' },
@@ -89,13 +106,13 @@ function vandaag(data) {
       oudePrijzen ? el('li', {}, `${oudePrijzen} prijzen ouder dan ${MAX_DAGEN} dagen`) : null,
       zonderPerAfdeling.map(([a, n]) => el('li', {}, `${a} (${n} prijzen ontbreken)`))));
 
-  const vgl = P.filter(x => x.prijs && x.ah && x.inhoud).map(x => ({ x, v: vergelijk(x) }));
+  const vgl = P.map(x => ({ x, v: vergelijking_(x) })).filter(r => r.v);
   const hier = vgl.filter(r => r.v.verschil < -0.05), ah = vgl.filter(r => r.v.verschil > 0.05);
   const waar = kaart('waar koop je wat',
     el('p', { class: 'klein' }, 'poolse winkel'),
-    el('ul', { class: 'taken' }, hier.map(r => el('li', {}, `${vert(r.x) || r.x.naam} (${r.x.merk}) · ${plek(r.x)}`))),
+    el('ul', { class: 'taken' }, hier.map(r => el('li', {}, [`${vert(r.x) || r.x.naam}${r.x.merk ? ` (${r.x.merk})` : ''}`, plek(r.x)].filter(Boolean).join(' · ')))),
     el('p', { class: 'klein' }, 'albert heijn'),
-    el('ul', { class: 'taken' }, ah.map(r => el('li', {}, `${r.x.ah.naam}`))));
+    el('ul', { class: 'taken' }, [...new Set(ah.map(r => r.x.ah.naam))].map(n => el('li', {}, n))));
 
   const zoek = data.zoeklijst?.length ? kaart('zoeken in de winkel',
     el('p', { class: 'klein' }, 'prijs fotograferen, dan vergelijken met de ah'),
@@ -104,9 +121,12 @@ function vandaag(data) {
   $('#vandaag').replaceChildren(...[probeer, zoek, foto, waar].filter(Boolean));
 }
 
+// Vergelijking per kg of liter, alleen met geldige (hooguit 90 dagen oude) prijzen aan beide kanten.
+const vergelijking_ = p => prijsGeldig(p.prijs, VANDAAG) && prijsGeldig(p.ah, VANDAAG) ? vergelijk(p) : null;
+let vglGetekend = false;
+
 function vergelijking(P) {
-  const rijen = P.filter(p => p.prijs && p.ah && p.inhoud)
-    .map(p => ({ p, v: vergelijk(p) }))
+  const rijen = P.map(p => ({ p, v: vergelijking_(p) })).filter(r => r.v)
     .sort((a, b) => a.v.verschil - b.v.verschil);
   const ol = $('#vgl');
   ol.replaceChildren(...rijen.map(({ p, v }) => {
@@ -117,30 +137,35 @@ function vergelijking(P) {
       el('span', { class: 'bedrag' }, `${euro(waarde)}/${v.eenheid}`));
     const goedkoper = v.verschil < 0;
     return el('li', {},
-      el('h3', {}, `${p.merk} ${vert(p) || p.naam}`),
+      el('h3', {}, [p.merk, vert(p) || p.naam].filter(Boolean).join(' ')),
       balk('pl', 'pools', v.hier),
       balk('ah', 'ah', v.ah),
       el('div', { class: `oordeel ${goedkoper ? 'goed' : 'slecht'}` },
         `${Math.abs(Math.round(v.verschil * 100))}% ${goedkoper ? 'goedkoper' : 'duurder'} dan ${p.ah.naam}`));
   }));
   const blok = $('.vgl');
+  // Na een taalwissel is de lijst opnieuw getekend: dan geen nieuwe groei-animatie.
+  if (vglGetekend) { blok.classList.remove('in'); return; }
+  vglGetekend = true;
   if (reduce) blok.classList.add('in');
   else new IntersectionObserver((es, io) => { if (es[0].isIntersecting) { blok.classList.add('in'); io.disconnect(); } }, { threshold: .3 }).observe(blok);
 }
 
-function rij(p, i, afdelingVan) {
-  const pe = p.prijs && p.inhoud ? perEenheid(p.prijs.centen, p.inhoud) : null;
+const openIds = new Set();
+
+function rij(p, afdelingVan) {
+  const pe = p.prijs ? perEenheid(p.prijs.centen, p.inhoud) : null;
   const oud = p.prijs ? dagenOud(p.prijs.gezien, VANDAAG) : null;
   const info = [p.merk, inhoudTekst(p.inhoud), afdelingVan[p.foto],
     oud > MAX_DAGEN ? `prijs ${oud} dagen oud, opnieuw fotograferen` : null].filter(Boolean).join(' · ');
   let ahregel = null;
-  if (p.ah && p.prijs && p.inhoud) {
-    const v = vergelijk(p);
+  const v = vergelijking_(p);
+  if (v) {
     ahregel = el('div', { class: 'ahregel' }, `ah: ${p.ah.naam} ${euro(p.ah.centen)} · `,
       el('span', { class: v.verschil < 0 ? 'goed' : 'slecht' }, `${Math.abs(Math.round(v.verschil * 100))}% ${v.verschil < 0 ? 'goedkoper' : 'duurder'} hier`));
   }
   const kop = el('summary', { class: 'rij' },
-    el('div', { class: 'naam' }, p.naam, vert(p) ? el('span', { class: 'vert' }, vert(p)) : null),
+    el('div', { class: 'naam' }, el('span', { lang: 'pl' }, p.naam), vert(p) ? el('span', { class: 'vert', lang: taal }, vert(p)) : null),
     el('div', { class: 'info' }, info),
     el('div', { class: 'prijs' }, p.prijs
       ? [el('b', {}, euro(p.prijs.centen)), pe ? el('small', {}, `${euro(pe.centen)}/${pe.eenheid}`) : null]
@@ -149,9 +174,12 @@ function rij(p, i, afdelingVan) {
     ahregel);
   const n = el('details', { class: 'item' }, kop,
     el('dl', { class: 'uitklap' },
-      el('dt', {}, 'nl'), el('dd', {}, p.vertaling?.nl || '-'),
-      el('dt', {}, 'en'), el('dd', {}, p.vertaling?.en || '-')));
-  if (!reduce && i < 24) { n.classList.add('in'); n.style.animationDelay = `${i * 22}ms`; }
+      el('dt', {}, 'nl'), el('dd', { lang: 'nl' }, p.vertaling?.nl || '-'),
+      el('dt', {}, 'en'), el('dd', { lang: 'en' }, p.vertaling?.en || '-')));
+  // Open producten blijven open na een filter, zoekopdracht of taalwissel; de animatie draait alleen bij openklikken.
+  n.open = openIds.has(p.id);
+  kop.addEventListener('click', () => { n.classList.toggle('uit', !n.open); });
+  n.addEventListener('toggle', () => { n.open ? openIds.add(p.id) : openIds.delete(p.id); });
   return n;
 }
 
@@ -165,7 +193,7 @@ function lijst(P, data) {
     b.addEventListener('click', () => {
       actief = c === 'alles' ? null : c;
       knoppen.forEach(k => k.setAttribute('aria-pressed', String(k === b)));
-      teken();
+      teken(true);
     });
     return b;
   });
@@ -173,18 +201,17 @@ function lijst(P, data) {
 
   const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ł/g, 'l');
   const zoek = $('#zoek');
-  zoek.addEventListener('input', teken);
+  zoek.addEventListener('input', () => teken());
 
-  function teken() {
+  function teken(animeer = false) {
     const q = norm(zoek.value).split(/\s+/).filter(Boolean);
     const zicht = P.filter(p => (!actief || p.categorie === actief) &&
-      q.every(w => norm(`${p.naam} ${p.merk} ${p.categorie} ${p.tip} ${p.vertaling?.nl} ${p.vertaling?.en}`).includes(w)));
-    let i = 0;
+      q.every(w => norm([p.naam, p.merk, p.categorie, p.tip, p.vertaling?.nl, p.vertaling?.en].filter(Boolean).join(' ')).includes(w)));
     const groepen = cats.filter(c => zicht.some(p => p.categorie === c)).map(c => {
       const items = zicht.filter(p => p.categorie === c);
-      return el('section', { class: 'groep' },
+      return el('section', { class: animeer && !reduce ? 'groep in' : 'groep' },
         el('h2', {}, c, el('span', { class: 'tel' }, String(items.length))),
-        items.map(p => rij(p, i++, afdelingVan)));
+        items.map(p => rij(p, afdelingVan)));
     });
     $('#lijst').replaceChildren(...groepen);
     $('#leeg').hidden = zicht.length > 0;
@@ -218,7 +245,9 @@ async function verklein(file, max = 2000) {
   const c = document.createElement('canvas');
   c.width = Math.round(bmp.width * f); c.height = Math.round(bmp.height * f);
   c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close();
   const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.85));
+  if (!blob) throw new Error('foto verkleinen mislukt');
   return new Uint8Array(await blob.arrayBuffer());
 }
 
@@ -227,22 +256,26 @@ function uploadVoorbereiden(data) {
   sel.replaceChildren(...data.afdelingen.map(a => el('option', { value: a.naam }, a.naam)), el('option', { value: '' }, 'andere afdeling…'));
   sel.addEventListener('change', () => { $('#nieuweafdeling').hidden = sel.value !== ''; });
   $('#tokenrij').hidden = !!lees('pierogi-token');
-  $('#fotoknop').onclick = () => { const u = $('#upload'); u.hidden = !u.hidden; if (!u.hidden) u.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+  $('#fotoknop').onclick = () => {
+    const u = $('#upload'); u.hidden = !u.hidden;
+    $('#fotoknop').setAttribute('aria-expanded', String(!u.hidden));
+    if (!u.hidden) { u.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); $('#afdeling').focus({ preventScroll: true }); }
+  };
   $('#upform').onsubmit = uploaden;
 }
 
 async function uploaden(e) {
   e.preventDefault();
-  const knop = e.submitter; knop.disabled = true;
+  const knop = $('#upform button[type=submit]'); knop.disabled = true;
   const status = $('#upstatus');
   const afdeling = $('#afdeling').value || $('#nieuweafdeling').value.trim();
   const token = lees('pierogi-token') || $('#token').value.trim();
   const files = [...$('#bestanden').files];
   if (!afdeling || !token || !files.length) { status.replaceChildren(el('li', { class: 'fout' }, 'kies een afdeling, foto\'s en vul het token in.')); knop.disabled = false; return; }
   const nu = new Date();
-  const datum = `${nu.getFullYear()}-${String(nu.getMonth() + 1).padStart(2, '0')}-${String(nu.getDate()).padStart(2, '0')}`;
+  const datum = lokaleDatum(nu);
   status.replaceChildren();
-  let gelukt = 0;
+  let gelukt = 0, geweigerd = false;
   for (const [i, f] of files.entries()) {
     const regel = el('li', {}, `${f.name}: bezig`); status.append(regel);
     try {
@@ -254,12 +287,13 @@ async function uploaden(e) {
         headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' },
         body: JSON.stringify({ message: `inbox: ${afdeling}`, content: tekstB64(inhoud) }),
       });
-      if (r.status === 401 || r.status === 403) { schrijf('pierogi-token', null); $('#tokenrij').hidden = false; throw new Error('token geweigerd'); }
+      if (r.status === 401 || r.status === 403) { schrijf('pierogi-token', null); $('#tokenrij').hidden = false; geweigerd = true; throw new Error('token geweigerd'); }
       if (!r.ok) throw new Error(`github ${r.status}`);
       schrijf('pierogi-token', token); $('#tokenrij').hidden = true;
       regel.textContent = `${f.name}: in de inbox`; gelukt++;
     } catch (err) {
       regel.className = 'fout'; regel.textContent = `${f.name}: niet gelukt (${err.message})`;
+      if (geweigerd) break; // de rest zou met hetzelfde token ook falen
     }
   }
   if (gelukt) status.append(el('li', { class: 'klaar' }, `${gelukt} foto's staan klaar. de volgende run leest ze uit.`));
