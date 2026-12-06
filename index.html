@@ -22,7 +22,7 @@
 <body>
 <header class="top">
   <a class="mark" href="https://prulwerk.nl/">prulwerk<span>.nl</span></a>
-  <div class="acties"><button class="btn-primary klein" id="fotoknop" type="button" hidden>foto's</button><button class="link" id="uit" type="button" hidden>uitloggen</button></div>
+  <div class="acties"><button class="btn-primary klein" id="fotoknop" type="button" aria-expanded="false" aria-controls="upload" hidden>foto's</button><button class="link" id="uit" type="button" hidden>uitloggen</button></div>
 </header>
 
 <main>
@@ -30,7 +30,7 @@
     <h1 id="slot-kop">pierogi zeewolde</h1>
     <form id="login" class="login" novalidate>
       <label for="ww">wachtwoord</label>
-      <input id="ww" name="ww" type="password" autocomplete="current-password" required>
+      <input id="ww" name="ww" type="password" autocomplete="current-password" aria-describedby="fout" required>
       <label class="check"><input id="onthoud" type="checkbox" checked> onthouden op dit apparaat</label>
       <button class="btn-primary" type="submit">openen</button>
       <p id="fout" class="fout" role="alert" aria-live="polite"></p>
@@ -46,7 +46,7 @@
       <form id="upform" novalidate>
         <label for="afdeling">afdeling</label>
         <select id="afdeling" required></select>
-        <input id="nieuweafdeling" type="text" placeholder="naam nieuwe afdeling" hidden>
+        <input id="nieuweafdeling" type="text" placeholder="naam nieuwe afdeling" aria-label="naam nieuwe afdeling" hidden>
         <label for="bestanden">foto's</label>
         <input id="bestanden" type="file" accept="image/*" multiple required>
         <div id="tokenrij" hidden>
@@ -55,7 +55,7 @@
         </div>
         <button class="btn-primary" type="submit">uploaden</button>
       </form>
-      <ul id="upstatus" class="upstatus"></ul>
+      <ul id="upstatus" class="upstatus" aria-live="polite"></ul>
     </section>
 
     <section class="vandaag" id="vandaag" aria-label="vandaag"></section>
@@ -71,7 +71,7 @@
       <div class="balkrij"><div id="filters" class="filters" role="group" aria-label="categorie"></div><div id="taal" class="taal" role="group" aria-label="vertaling"></div></div>
     </div>
     <div id="lijst"></div>
-    <p id="leeg" class="leeg" hidden>niets gevonden.</p>
+    <p id="leeg" class="leeg" role="status" hidden>niets gevonden.</p>
   </section>
 </main>
 
