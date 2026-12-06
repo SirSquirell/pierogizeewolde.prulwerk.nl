@@ -9,11 +9,14 @@ Bijgewerkt: 2026-12-06
 - Catalogus v1: 142 producten uit 17 foto's van 5 december, 106 met prijs, 9 afdelingen gezien.
 - Login met wachtwoord, ontsleutelen in de browser, onthouden per apparaat.
 - Vandaag-blok: product van de dag, foto-opdrachten (nooit gezien of ouder dan 90 dagen), waar koop je wat.
-- Naast de AH: 10 producten met een AH-tegenhanger, prijs per kg of liter. Op 6 dec erbij: knoflookgranulaat
-  (20 en 50 g) tegen AH Knoflook gemalen, Kubuś ice tea tegen AH Ice tea peach. Bij alle drie wint de AH ruim.
+- Naast de AH: 15 producten met een AH-tegenhanger, prijs per kg of liter. Op 6 dec live op ah.nl nagekeken
+  of toegevoegd: ham, kalkoenfilet, uienpoeder, mix bolognese, oosterse groente, paella, curry en twee soorten
+  roerbakgroente. Alleen prijzen van hooguit 90 dagen oud doen mee in de vergelijking.
 - Zoeken en filteren per categorie, ook op de vertaling.
 - Foto-upload: knop "foto's", afdeling kiezen, foto wordt verkleind en versleuteld en via de GitHub-API in `inbox/` gezet. Verwerken met `tools/inbox.mjs`.
 - Vertaling: schakelaar pools / nl / en, en elk product klapt open met nl en en.
+- Kwaliteitsronde 6 dec: netwerkfout wist het onthouden wachtwoord niet meer, open producten blijven open na
+  taalwissel of filter, tikdoelen 44 px, aria en taalattributen, korte motion bij uitklappen, filteren en inloggen.
 - Tests: `npm test` (rekenwerk, foto-opdrachten, controle, kluis).
 
 ## Werkt nog niet
@@ -24,11 +27,16 @@ Bijgewerkt: 2026-12-06
 ## Volgende stappen, in volgorde
 
 1. Meer AH-tegenhangers: elk product met prijs krijgt er een als die bestaat.
-   Geplande cloudruns komen slecht bij ah.nl: de shell krijgt 403, en WebFetch geeft meestal een
-   client error of een oude kopie. Wat lukte: één live categoriepagina en een kopie van 20 oktober.
-   Deze stap gaat sneller in een run met Claude in Chrome op Mathijs' computer.
-   Nog te zoeken, met de functie als maatstaf: gekookte ham, kalkoenfilet (beleg), soepkip,
-   uienpoeder (AH-huismerk is uit het assortiment), mix spaghetti bolognese, oosterse roerbakgroente.
-   Nog na te lopen: paella (nu Iglo) en curry (nu Lazy tikka masala) volgens regel 6, goedkoopste
-   AH-product dat hetzelfde doet.
+   Wat werkt: de ingebouwde browser op Mathijs' computer (ah.nl is daar toegestaan). Rustig aan: één pagina
+   per keer met pauzes, anders geeft ah.nl een 403 op zijn IP. De shell krijgt 403 en WebFetch geeft oude
+   kopieën, dus die tellen niet als bron voor een prijs.
+   Nog live na te kijken: AH Magere rookworst, Komijn, Knoflook gemalen, Appelsap (gezien 5 dec, mogelijk
+   uit een kopie) en Ice tea peach (gezien 20 okt, uit een kopie).
+   Nog te zoeken: kruidenmixen, Knorr- en Winiary-mixen, sappen, smoothies, vleeswaren. Soepkip: de AH heeft het niet.
+   Keuze voor Mathijs: ham naast schouderham (goedkoopst) of achterham; kalkoenfilet naast kalkoen of kipfilet.
 2. `aankopen` vullen vanuit bonnetjes; kookassistent leest mee.
+
+## Voor Codex
+
+- De grijze AH-balk (`--ah`) haalt 2,2 tot 2,4:1 contrast, onder de norm.
+- Producten hebben geen teken dat ze uitklapbaar zijn.
