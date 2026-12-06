@@ -97,7 +97,11 @@ function vandaag(data) {
     el('p', { class: 'klein' }, 'albert heijn'),
     el('ul', { class: 'taken' }, ah.map(r => el('li', {}, `${r.x.ah.naam}`))));
 
-  $('#vandaag').replaceChildren(...[probeer, foto, waar].filter(Boolean));
+  const zoek = data.zoeklijst?.length ? kaart('zoeken in de winkel',
+    el('p', { class: 'klein' }, 'prijs fotograferen, dan vergelijken met de ah'),
+    el('ul', { class: 'taken' }, data.zoeklijst.map(z => el('li', {}, `${z.naam} (${z.waarvoor})`)))) : null;
+
+  $('#vandaag').replaceChildren(...[probeer, zoek, foto, waar].filter(Boolean));
 }
 
 function vergelijking(P) {
