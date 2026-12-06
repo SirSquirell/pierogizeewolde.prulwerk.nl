@@ -27,10 +27,12 @@ Bijgewerkt: 2026-12-06
 ## Volgende stappen, in volgorde
 
 1. Meer AH-tegenhangers: elk product met prijs krijgt er een als die bestaat.
-   Wat werkt: de ingebouwde browser op Mathijs' computer (ah.nl is daar toegestaan). Rustig aan: één pagina
-   per keer met pauzes, anders geeft ah.nl een 403 op zijn IP. De shell krijgt 403 en WebFetch geeft oude
+   Wat werkt: de ingebouwde browser op Mathijs' computer (ah.nl is daar toegestaan). Maar ah.nl blokkeert
+   zijn IP snel: op 6 dec twee keer een 403, de tweede keer al bij het tweede verzoek met 30 seconden ertussen.
+   Niet eerder opnieuw proberen dan 8 dec, en dan hooguit een handvol pagina's met minuten ertussen.
+   Alternatief: Mathijs fotografeert de AH-schapkaartjes, net als bij de Poolse winkel. De shell krijgt 403 en WebFetch geeft oude
    kopieën, dus die tellen niet als bron voor een prijs.
-   Nog live na te kijken: AH Magere rookworst, Komijn, Knoflook gemalen, Appelsap (gezien 5 dec, mogelijk
+   Nog live na te kijken: AH Magere rookworst, Knoflook gemalen, Appelsap (gezien 5 dec, mogelijk
    uit een kopie) en Ice tea peach (gezien 20 okt, uit een kopie).
    Nog te zoeken: kruidenmixen, Knorr- en Winiary-mixen, sappen, smoothies, vleeswaren. Soepkip: de AH heeft het niet.
    Keuze voor Mathijs: ham naast schouderham (goedkoopst) of achterham; kalkoenfilet naast kalkoen of kipfilet.
