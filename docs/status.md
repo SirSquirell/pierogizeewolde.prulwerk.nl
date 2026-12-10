@@ -1,12 +1,13 @@
 # Status
 
-Bijgewerkt: 2026-12-06
+Bijgewerkt: 2026-12-10
 
 ## Werkt
 
 - Online op https://pierogizeewolde.prulwerk.nl sinds 5 december, HTTPS afgedwongen.
 
-- Catalogus v1: 142 producten uit 17 foto's van 5 december, 106 met prijs, 9 afdelingen gezien.
+- Catalogus: 350 producten uit 37 foto's (5 en 10 december), 314 met prijs. Op 10 dec erbij: sauzen en ketchup,
+  droge waren (rijst, pasta, peulvruchten), blik, sappen, snoep, pierogi Polska Wieś, vleeswaren, mici-prijzen, diepvries.
 - Login met wachtwoord, ontsleutelen in de browser, onthouden per apparaat.
 - Vandaag-blok: product van de dag, foto-opdrachten (nooit gezien of ouder dan 90 dagen), waar koop je wat.
 - Naast de AH: 15 producten met een AH-tegenhanger, prijs per kg of liter. Op 6 dec live op ah.nl nagekeken
