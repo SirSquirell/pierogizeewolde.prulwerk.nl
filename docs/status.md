@@ -1,6 +1,19 @@
 # Status
 
-Bijgewerkt: 2026-12-10
+Bijgewerkt: 2026-12-20
+
+## Nodig van Mathijs
+
+Laatst gemeld: 2026-12-20
+
+| Wat | Detail |
+|---|---|
+| Afdelingen nog nooit gefotografeerd | groente en fruit, brood en gebak, zuivel (twaróg, śmietana, kefir), bier en frisdrank, vers vlees |
+| Prijzen ouder dan 90 dagen | geen, oudste foto's zijn van 5 december |
+| Kaartjes zonder leesbare prijs | 36 producten staan op `null`, verspreid over 14 foto's van 5 en 10 december; welke foto's dat zijn staat niet apart bijgehouden |
+| AH-schapkaartjes gezocht | kruidenmixen, Knorr- en Winiary-mixen, sappen, smoothies, vleeswaren, AH Magere rookworst, Knoflook gemalen, Appelsap, Ice tea peach |
+| Bonnetjes voor `aankopen` | nog geen bron in de repo |
+| Fine-grained token voor de foto-upload | zie `docs/mathijs-todo.md` punt 5, de inbox is leeg |
 
 ## Werkt
 
